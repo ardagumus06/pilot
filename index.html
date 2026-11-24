@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kozmik Arena</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1428;--panel:#0f1f3a;--line:#5b4a22;--gold:#c8aa6e;--ink:#f0e6d2;--mut:#a09b8c;--teal:#0ac8b9;--red:#e84057;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 500px at 50% -10%,#16315c 0%,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:680px;margin:0 auto;padding:20px 16px 90px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px;margin-bottom:14px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--gold);font-weight:700;letter-spacing:.03em;margin:0 0 10px}
+h1{font-size:clamp(34px,9vw,56px);text-align:center;line-height:1.05}
+h2{font-size:22px}
+p{margin:0 0 12px}.mut{color:var(--mut)}.center{text-align:center}
+.btn{font:inherit;color:var(--gold);background:transparent;border:1px solid var(--gold);padding:11px 20px;border-radius:3px;cursor:pointer}
+.btn:hover{background:#1a2c4d}.btn:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.pri{background:linear-gradient(#d8bc80,#a0803f);color:#1a1205;font-weight:700;border-color:#e6cf9a}
+.btn.big{font-size:22px;padding:16px 56px;letter-spacing:.12em}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bal b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chest{width:min(240px,72%);margin:6px auto}
+.chest svg{width:100%;height:auto;display:block}
+.chest .lid{transform-origin:14px 56px}
+.beam{opacity:0}
+.chest.open .lid{animation:lid .55s cubic-bezier(.2,.9,.3,1.2) forwards}
+.chest.open .beam{animation:beam .9s ease-out forwards}
+@keyframes lid{to{transform:translate(-4px,-14px) rotate(-26deg)}}
+@keyframes beam{from{opacity:0}40%{opacity:.9}to{opacity:.5}}
+.item{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--rc);border-radius:4px;padding:10px 14px;margin-top:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 22%,transparent),transparent);box-shadow:0 0 18px color-mix(in srgb,var(--rc) 45%,transparent)}
+.item svg{width:72px;height:86px;flex:none;filter:drop-shadow(0 0 8px var(--rc))}
+.item small{color:var(--rc);font-weight:700}
+.stage{text-align:center}
+.chest.big{width:min(300px,80%)}
+.chest.shake svg{animation:rattle .09s linear infinite alternate,glow 1s ease-in forwards}
+@keyframes rattle{from{transform:translate(-2px,0) rotate(-1.3deg)}to{transform:translate(2px,0) rotate(1.3deg)}}
+@keyframes glow{from{filter:drop-shadow(0 0 0 #0ac8b9)}to{filter:drop-shadow(0 0 34px #0ac8b9) brightness(1.5)}}
+.flash{position:fixed;inset:0;background:#fff;z-index:40;pointer-events:none;animation:fl .8s ease-out forwards}
+@keyframes fl{from{opacity:.95}to{opacity:0}}
+.splash{position:fixed;inset:0;z-index:30;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 70px;text-align:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 50%,#0a1428) 0,#050b17 72%);animation:fadein .4s}
+.splash .rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:42%;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 40%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 50%);mask-image:radial-gradient(circle,#000 0,transparent 50%);opacity:var(--ro);animation:spin 30s linear infinite}
+.splash .art{position:relative;width:min(300px,68vw);filter:drop-shadow(0 0 30px var(--rc));animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+.splash .art svg{width:100%;height:auto;display:block}
+.splash .tag{position:relative;color:var(--rc);font-weight:700;font-size:18px;letter-spacing:.12em;margin-top:10px}
+.splash h2{position:relative;font-size:clamp(26px,6vw,40px);color:var(--ink);margin:4px 0 0}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.q{margin-bottom:18px}.q p,.q>label{display:block;margin:0 0 6px}.opt{display:block;padding:6px 0;cursor:pointer}.opt input{margin-right:8px}
+.reward{position:relative;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(52px,15vw,100px);line-height:1.05;margin:6px 0;background:linear-gradient(#fff3c4,#f0c24a 55%,#b8862b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(255,190,70,.65));animation:pop .8s cubic-bezier(.2,1.4,.4,1)}
+.hp.pl i{background:linear-gradient(#2fe0cf,#07857c)}
+.dmgflash{position:fixed;inset:0;z-index:45;pointer-events:none;box-shadow:inset 0 0 140px 50px rgba(232,64,87,.9);background:radial-gradient(circle,transparent 45%,rgba(232,64,87,.28));animation:fl .8s ease-out forwards}
+.arena.shk{animation:shk .45s}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,0)}}
+.bossbtn.atk{animation:atk .55s}
+@keyframes atk{35%{transform:translateX(-85%) scale(1.12)}100%{transform:none}}
+.hero.ouch svg{animation:ouch .55s}
+@keyframes ouch{20%{transform:translateX(-10px);filter:brightness(2) drop-shadow(0 0 10px #e84057)}60%{transform:translateX(6px)}}
+.arena{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:230px;padding:10px 6px 0;border-radius:4px;border:1px solid var(--line);background:linear-gradient(#16315c,#0f1f3a 62%,#2a2216 62%,#1a1508)}
+.hero{width:30%;max-width:130px}.hero svg{width:100%;display:block}
+.hero{position:relative}
+.hero .sword{transform-origin:84px 84px;transform:rotate(-20deg)}
+.hero.lunge .sword{animation:swing .3s ease-out}
+@keyframes swing{0%{transform:rotate(-70deg)}55%{transform:rotate(85deg)}100%{transform:rotate(-20deg)}}
+.hero.lunge{animation:lunge .3s}
+.slash{position:absolute;left:8%;top:6%;width:84%;pointer-events:none;filter:drop-shadow(0 0 8px #fff)}
+.slash svg{width:100%;display:block;filter:none}
+.slash path{stroke-dasharray:140;stroke-dashoffset:140;animation:cut .28s ease-out forwards}
+@keyframes cut{to{stroke-dashoffset:0;opacity:.1}}
+.tiers{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 14px}
+.tiers span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rc);color:var(--rc);padding:3px 9px 3px 5px;border-radius:3px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--rc) 14%,transparent)}
+.gem{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.gem.g3{filter:drop-shadow(0 0 4px #ffb02e)}
+.prod{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;text-align:left}
+.prod .chest{width:100%;margin:0}
+.prod h2{margin-bottom:4px}
+.prod p{margin-bottom:8px}
+.price{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.gar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gar .opt2{border:1px solid var(--rc);border-radius:4px;padding:10px 8px;text-align:center;background:color-mix(in srgb,var(--rc) 10%,transparent)}
+.gar .opt2 svg.art{width:min(110px,100%);height:auto;display:block;margin:0 auto 4px;filter:drop-shadow(0 0 10px var(--rc))}
+.gar .opt2 .btn{width:100%;margin-top:6px;padding:9px 6px}
+.herolab{font-size:11px;line-height:1.2;text-align:center;color:var(--gold);margin-bottom:-2px;white-space:nowrap}
+.invwrap{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start}
+.me svg{width:76px;height:auto;display:block}
+.hero .herolab{position:absolute;left:4px;bottom:85%}
+.me .herolab{white-space:normal;margin-bottom:2px}
+.arena.zemin{background:linear-gradient(#16315c,#0f1f3a 62%,#3a4f80 62%,#1a2647);box-shadow:inset 0 -30px 40px -20px rgba(160,190,255,.45)}
+.arena.zemin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(60deg,transparent 0 14px,rgba(200,220,255,.12) 14px 15px),repeating-linear-gradient(-60deg,transparent 0 14px,rgba(200,220,255,.12) 14px 15px);pointer-events:none}
+.arena>*{position:relative;z-index:1}
+.hero .sp{position:absolute;width:10px;height:10px;background:var(--sc);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes tw{50%{transform:scale(.3) rotate(45deg);opacity:.3}}
+.hero.cast{animation:cast .32s}
+@keyframes cast{40%{transform:translateY(-6px) scale(1.05);filter:drop-shadow(0 0 12px var(--wc))}}
+.emo{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);width:56px;background:#f0e6d2;border-radius:10px;padding:3px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.emo svg{width:100%;height:auto;display:block}
+.emo::after{content:"";position:absolute;left:44%;top:100%;border:6px solid transparent;border-top-color:#f0e6d2}
+.ico{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:4px}
+.ico svg{width:100%;height:100%}
+.fxw{position:absolute;inset:0;pointer-events:none}
+.bossbtn .fxw svg{width:100%;height:100%;filter:none}
+.thr{stroke-dasharray:90;stroke-dashoffset:90;animation:cut .2s ease-out forwards}
+.rng,.boom{transform-box:fill-box;transform-origin:center}
+.rng{animation:rng .45s ease-out forwards}
+.rng.d2{animation-delay:.08s;opacity:0}
+@keyframes rng{from{transform:scale(.3);opacity:1}to{transform:scale(2.6);opacity:0}}
+.boom{animation:boom .5s ease-out .2s both}
+@keyframes boom{0%{transform:scale(.1);opacity:0}30%{opacity:1}100%{transform:scale(2.3);opacity:0}}
+.drop{animation:drop .45s ease-out forwards}
+@keyframes drop{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.proj{position:absolute;left:22%;bottom:40%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c) 45%,transparent 72%);box-shadow:0 0 20px var(--c);animation:fly .22s linear forwards;pointer-events:none;z-index:3}
+@keyframes fly{90%{opacity:1}to{left:68%;opacity:0}}
+.ldsec{text-align:left;margin:14px 0 4px;font-weight:700;color:var(--gold)}
+.rtag{text-align:center;font-family:Georgia,"Times New Roman",serif;color:var(--gold);font-size:20px;font-weight:700;letter-spacing:.08em;margin:0 0 10px}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:12px 0 16px}
+.eqopt{font:inherit;color:var(--ink);background:color-mix(in srgb,var(--rc) 10%,transparent);border:2px solid color-mix(in srgb,var(--rc) 45%,transparent);border-radius:4px;padding:8px 6px;cursor:pointer;font-size:12px;line-height:1.25;text-align:center}
+.eqopt svg:not(.gem){width:70px;height:84px;display:block;margin:0 auto 4px}
+.eqopt .gem{width:16px;height:16px}
+.eqopt.on{border-color:var(--rc);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 60%,transparent)}
+.eqopt:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tile{position:relative;border:1px solid var(--rc);border-radius:4px;padding:8px 6px 6px;text-align:center;font-size:12px;line-height:1.25;background:color-mix(in srgb,var(--rc) 10%,transparent)}
+.tile svg.art{width:56px;height:67px;display:block;margin:0 auto 4px}
+.tile .gem{position:absolute;top:5px;left:5px;width:16px;height:16px}
+.tile .cnt{position:absolute;top:4px;right:6px;font-weight:700;color:var(--ink)}
+.splash .tag{display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.splash .tag .gem{width:26px;height:26px}
+@keyframes lunge{40%{transform:translateX(60%)}}
+.bossbtn{position:relative;width:50%;max-width:230px;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+.bossbtn svg{width:100%;display:block;filter:drop-shadow(0 0 12px #e8302a)}
+.bossbtn.hurt svg{animation:hurt .3s}
+@keyframes hurt{20%{transform:translateX(-8px) rotate(-3deg);filter:brightness(2.2) drop-shadow(0 0 14px #fff)}60%{transform:translateX(8px)}}
+.bossbtn.dead svg{animation:die .9s forwards}
+@keyframes die{to{transform:scale(.2) rotate(40deg);opacity:0}}
+.dmg{position:absolute;left:42%;top:8%;color:#ffb02e;font-weight:700;font-size:28px;animation:rise .8s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-50px);opacity:0}}
+.hp{height:14px;background:#2a1747;border:1px solid var(--line);border-radius:3px;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(#e84057,#a01e32);transition:width .25s}
+.pulse{animation:pls 1s infinite}@keyframes pls{50%{opacity:.4}}
+.scale{display:flex;gap:6px;flex-wrap:wrap}.scale label{flex:1;min-width:38px;text-align:center;border:1px solid var(--line);padding:10px 0;border-radius:3px;cursor:pointer}.scale input{display:none}.scale label:has(input:checked){background:var(--gold);color:#1a1205;font-weight:700}
+select{font:inherit;width:100%;padding:11px;background:#0a1428;color:var(--ink);border:1px solid var(--line);border-radius:3px;margin-bottom:10px}
+
+
+.bar{height:8px;background:#16315c;border-radius:4px;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);animation:fill 2.6s linear forwards}
+@keyframes fill{to{width:100%}}
+.win{border:1px solid var(--teal);padding:10px 14px;border-radius:3px;margin-top:10px}
+input[type=text]{font:inherit;width:100%;padding:11px;background:#0a1428;color:var(--ink);border:1px solid var(--line);border-radius:3px}
+.modal{position:fixed;inset:0;background:rgba(3,8,18,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{max-width:420px;border-color:var(--red);margin:0}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:220px;overflow:auto}
+#dev{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#050b17;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+#dev button{font:inherit;color:var(--ink);background:#16315c;border:1px solid var(--line);padding:4px 10px;border-radius:3px;cursor:pointer}
+#dev button.on{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dev"></div>
+<script>
+/* ===== AYARLAR (yer tutucu rakamlar, kendi değerlerinle değiştir) ===== */
+const CFG={reward:[700,1000],priceMys:200,priceCos:400,garPrice:{2:600,3:800},coinPerTL:10,coin:"Altın",topupShowsTL:true,endpoint:"https://script.google.com/macros/s/AKfycbxhSig9tKyCD056B4zimmOsDbwToXT8aj_yVHGPVWs4TWfK0tn99gi5jIUWamVJRRQe9Q/exec"};
+/* nadirlik: c = renk, w = çıkma ağırlığı (yer tutucu olasılıklar, %; katılımcıya gösterilmiyor) */
+const RAR=[{n:"Sıradan",c:"#9aa4b2",w:50},{n:"Nadir",c:"#5b8cff",w:27},{n:"Destansı",c:"#b36bff",w:16},{n:"Efsanevi",c:"#ffb02e",w:7}];
+/* id, ad, nadirlik (0-3), tür (c kostüm, e emote, f efekt, z zemin, i ikon) */
+const ITEMS=[{id:"ikon",n:"Kıvılcım ikonu",r:0,t:"i"},{id:"toz",n:"Kozmik Toz efekti",r:0,t:"f"},{id:"yolcu",n:"Yolcu kostümü",r:0,t:"c"},{id:"kanat",n:"Gümüş Kanat emote’u",r:1,t:"e"},{id:"zemin",n:"Ay Işığı zemin kaplaması",r:1,t:"z"},{id:"nehir",n:"Nehir Bekçisi kostümü",r:1,t:"c"},{id:"firtina",n:"Fırtına Şövalyesi kostümü",r:2,t:"c"},{id:"ay",n:"Ay Büyücüsü kostümü",r:2,t:"c"},{id:"gunes",n:"Güneş Paladini kostümü",r:3,t:"c"},{id:"yildiz",n:"Yıldız Kâhini kostümü",r:3,t:"c"}];
+const TYPE={c:"Kostüm",e:"Emote",f:"Efekt",z:"Zemin kaplaması",i:"İkon"};
+const PROD={mys:{n:"Gizemli Sandık",p:CFG.priceMys,d:"Her şey çıkabilir: kostüm, emote, efekt, zemin kaplaması veya ikon.",pool:()=>ITEMS},cos:{n:"Kostüm Sandığı",p:CFG.priceCos,d:"Sadece kostüm çıkar.",pool:()=>ITEMS.filter(x=>x.t=="c")},gar:{n:"Garanti Kostüm",d:"Bir Destansı ve bir Efsanevi kostümden istediğini doğrudan al."}};
+const PR=(pk,id)=>pk=="gar"?CFG.garPrice[byId(id).r]:PROD[pk].p;
+const GAR=["ay","gunes"];
+/* grup: real = para TL olarak görünür, fs = limit belirleme + aşım uyarısı */
+const G={1:{real:false,fs:false},2:{real:true,fs:false},3:{real:false,fs:true},4:{real:true,fs:true}};
+let gid,st,muted=false,ac;
+const DEV=/^#(dev|g[1-4])$/.test(location.hash)||!CFG.endpoint;
+
+function snd(k){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+const tone=(f,d,s,tp,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g);g.connect(ac.destination);o.start(t+s);o.stop(t+s+d)};
+if(k=="click")tone(520,.08,0,"square",.06);
+const sw=(f1,f2,d,s,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f1,t+s);o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(.001,t+s);g.gain.linearRampToValueAtTime(v,t+s+d);g.gain.linearRampToValueAtTime(.001,t+s+d+.05);o.connect(g);g.connect(ac.destination);o.start(t+s);o.stop(t+s+d+.1)};
+if(k=="charge"){sw(120,900,1,0,.1);[0,.25,.5,.68,.82,.92,1].forEach(s=>tone(65,.14,s,"sine",.22))}
+if(k=="r0"){tone(660,.25,0,"triangle",.12);tone(880,.3,.09,"triangle",.1)}
+if(k=="r1"){[523,659,784].forEach((f,i)=>tone(f,.45,i*.07,"triangle",.12));[1568,2093].forEach((f,i)=>tone(f,.3,.3+i*.08,"sine",.07))}
+if(k=="r2"){tone(80,.7,0,"sawtooth",.12);[392,523,659,784].forEach((f,i)=>tone(f,.7,.05+i*.08,"triangle",.13));[1319,1568,2093,2637].forEach((f,i)=>tone(f,.45,.45+i*.07,"sine",.08))}
+if(k=="r3"){tone(50,1.2,0,"sawtooth",.16);tone(75,1,0,"sine",.2);[392,523,659,784,1047].forEach((f,i)=>{tone(f,1.6,.1+i*.12,"sawtooth",.05);tone(f,1.8,.1+i*.12,"triangle",.1)});[1568,2093,2637,3136,3951].forEach((f,i)=>tone(f,.6,.8+i*.09,"sine",.08))}
+
+if(k=="hit"){tone(180,.08,0,"square",.1);tone(90,.14,0,"sawtooth",.12)}
+const nz=(d,s,v,ft,fq)=>{const n=Math.floor(ac.sampleRate*d),bf=ac.createBuffer(1,n,ac.sampleRate),ch=bf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=bf;fl.type=ft;fl.frequency.value=fq;g.gain.value=v;src.connect(fl);fl.connect(g);g.connect(ac.destination);src.start(t+s)};
+if(k=="atk_slash"){nz(.14,0,.35,"highpass",2600);tone(1760,.18,.03,"triangle",.05);tone(140,.1,.04,"square",.08)}
+if(k=="atk_thrust"){nz(.07,0,.3,"bandpass",1400);tone(260,.08,0,"square",.07);nz(.28,.07,.22,"lowpass",1800);[900,1300].forEach((f,i)=>tone(f,.08,.1+i*.05,"sine",.06))}
+if(k=="atk_fire"){nz(.24,0,.25,"bandpass",700);tone(300,.2,0,"sawtooth",.04);tone(70,.4,.2,"sine",.32);nz(.35,.2,.3,"lowpass",500)}
+if(k=="atk_blunt"){tone(95,.22,0,"sine",.38);tone(60,.28,0,"triangle",.22);nz(.08,0,.2,"lowpass",900)}
+if(k=="win"){tone(60,.5,0,"sine",.28);tone(60,.5,.38,"sine",.28);tone(48,1.4,.75,"sine",.3);
+[262,330,392,523].forEach((f,i)=>{tone(f,.4,.1+i*.14,"sawtooth",.07);tone(f,.45,.1+i*.14,"triangle",.1)});
+[262,330,392,523,659].forEach(f=>{tone(f,1.9,.75,"sawtooth",.05);tone(f,2,.75,"triangle",.1)});
+[1047,1319,1568,2093].forEach((f,i)=>tone(f,.5,1.05+i*.09,"sine",.07))}
+if(k=="ouch"){tone(70,.5,0,"sawtooth",.2);tone(140,.3,0,"square",.1);tone(55,.7,.05,"sine",.25)}
+if(k=="coin"){tone(988,.08,0,"square",.07);tone(1319,.25,.08,"square",.07)}
+if(k=="warn"){tone(190,.3,0,"sawtooth",.1);tone(150,.35,.18,"sawtooth",.1)}}catch(e){}}
+
+const isReal=()=>G[gid].real;
+const HERO=`<svg viewBox="0 0 130 124" aria-hidden="true"><rect x="40" y="94" width="8" height="20" fill="#6b5a45"/><rect x="52" y="94" width="8" height="20" fill="#6b5a45"/><rect x="38" y="112" width="11" height="5" rx="2" fill="#4a3b2c"/><rect x="51" y="112" width="11" height="5" rx="2" fill="#4a3b2c"/><path d="M35 50Q50 45 65 50L64 98L36 98Z" fill="#8f8a7c"/><rect x="36" y="76" width="28" height="4" fill="#5b4a33"/><path d="M35 52L28 76L33 78L38 60Z M65 52L72 76L67 78L62 60Z" fill="#8f8a7c"/><circle cx="30" cy="78" r="3.5" fill="#e8d5b5"/><circle cx="70" cy="78" r="3.5" fill="#e8d5b5"/><circle cx="50" cy="32" r="12" fill="#e8d5b5"/><path d="M38 30Q38 18 50 18Q62 18 62 30Q58 24 50 24Q42 24 38 30Z" fill="#5b4330"/><rect x="44" y="31" width="3" height="3" fill="#2b2b2b"/><rect x="53" y="31" width="3" height="3" fill="#2b2b2b"/><path d="M42 27.5L47.5 30 M58 27.5L52.5 30" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round"/><path d="M46 39.5Q50 37.5 54 39.5" fill="none" stroke="#7a5a48" stroke-width="1.5" stroke-linecap="round"/><g class="sword"><rect x="82" y="36" width="5" height="46" rx="2" fill="#a37b4c" stroke="#6b4a2b" stroke-width="1"/><path d="M82 36L84.5 29L87 36Z" fill="#a37b4c"/><rect x="78" y="80" width="13" height="4" rx="1.5" fill="#6b4a2b"/><rect x="82" y="84" width="5" height="11" rx="1.5" fill="#4a3b2c"/></g></svg>`;
+const SLASH=`<span class="slash"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 12Q48 36 90 88" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M20 6Q62 34 96 76" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/></svg></span>`;
+const BOSS=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="bossAura" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient><linearGradient id="bossSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d42a24"/><stop offset=".6" stop-color="#8e1016"/><stop offset="1" stop-color="#4a060b"/></linearGradient><linearGradient id="bossHorn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a0d0a"/><stop offset=".7" stop-color="#5a2a20"/><stop offset="1" stop-color="#e9d2ad"/></linearGradient></defs><circle cx="60" cy="68" r="58" fill="url(#bossAura)"/><path d="M8 130Q16 106 38 100L46 110L74 110L82 100Q104 106 112 130Z" fill="#5a0a10" stroke="#24040a" stroke-width="2"/><path d="M14 112L4 96L22 106Z M106 112L116 96L98 106Z M30 104L24 88L38 100Z M90 104L96 88L82 100Z" fill="#2a0d0a"/><path d="M34 40Q16 34 10 12Q24 22 38 26Q30 32 34 40Z M86 40Q104 34 110 12Q96 22 82 26Q90 32 86 40Z" fill="url(#bossHorn)" stroke="#1a0604" stroke-width="1.5"/><path d="M28 58Q26 28 60 24Q94 28 92 58Q94 80 80 92L72 104Q60 110 48 104L40 92Q26 80 28 58Z" fill="url(#bossSkin)" stroke="#24040a" stroke-width="2.5"/><path d="M44 30L50 44L46 50 M76 30L70 44L74 50 M36 76L44 82 M84 76L76 82 M60 28L60 40" fill="none" stroke="#ff8a1f" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M32 56L56 64L60 60L64 64L88 56L86 49L60 56L34 49Z" fill="#3a0508"/><path d="M37 60L54 67L42 70Z M83 60L66 67L78 70Z" fill="#ffd23a"/><path d="M42 63L50 67L44 68Z M78 63L70 67L76 68Z" fill="#fff6c8"/><path d="M56 74L58 80L60 76L62 80L64 74" fill="none" stroke="#3a0508" stroke-width="2" stroke-linejoin="round"/><path d="M40 86Q60 80 80 86L76 98Q60 106 44 98Z" fill="#1a0204" stroke="#24040a" stroke-width="1.5"/><path d="M44 87L48 96L51 86Z M69 86L72 96L76 87Z M54 85L56 90L58 85Z M62 85L64 90L66 85Z" fill="#f4ead2"/><path d="M48 99L50 93L52 99Z M68 99L70 93L72 99Z" fill="#f4ead2"/><circle cx="20" cy="70" r="2" fill="#ff8a1f"/><circle cx="102" cy="62" r="1.6" fill="#ffd23a"/><circle cx="96" cy="84" r="1.4" fill="#ff8a1f"/><circle cx="16" cy="88" r="1.3" fill="#ffd23a"/></svg>`;
+const BOSS2=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="aura2" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ff4a1a" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="70" r="58" fill="url(#aura2)"/><path d="M30 82L50 70L70 70L90 82L96 128L24 128Z" fill="#2e2425" stroke="#140c0c" stroke-width="2"/><path d="M6 94L22 74L42 80L44 106L14 114Z M114 94L98 74L78 80L76 106L106 114Z" fill="#3a2c2c" stroke="#140c0c" stroke-width="2"/><path d="M36 34L52 22L72 24L86 38L84 66L66 77L48 77L34 64Z" fill="#3a2d2d" stroke="#140c0c" stroke-width="2.5"/><path d="M52 22L56 36L50 46 M72 24L68 40L74 52 M40 92L50 100L46 116 M80 92L72 104L78 118 M60 77L60 86 M16 86L28 92 M104 86L92 92" fill="none" stroke="#ff4a1a" stroke-width="3" stroke-linecap="round"/><path d="M52 22L56 36L50 46 M72 24L68 40L74 52 M40 92L50 100L46 116 M80 92L72 104L78 118" fill="none" stroke="#ffc04a" stroke-width="1.2" stroke-linecap="round"/><path d="M37 47L58 53L62 53L83 47L81 41L60 48L39 41Z" fill="#140c0c"/><path d="M42 51L55 55L45 58Z M78 51L65 55L75 58Z" fill="#ff3b1f"/><path d="M45 53L52 55L47 56Z M75 53L68 55L73 56Z" fill="#ffd23a"/><rect x="45" y="63" width="30" height="7" rx="1.5" fill="#ff4a1a"/><path d="M51 63v7 M57 63v7 M63 63v7 M69 63v7" stroke="#140c0c" stroke-width="2"/><circle cx="60" cy="98" r="9" fill="#ff4a1a"/><circle cx="60" cy="98" r="4.5" fill="#ffd23a"/><circle cx="18" cy="60" r="1.6" fill="#ffc04a"/><circle cx="104" cy="58" r="1.8" fill="#ff4a1a"/><circle cx="98" cy="30" r="1.3" fill="#ffc04a"/></svg>`;
+const BOSS3=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="aura3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".6"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient><linearGradient id="skin3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c81e24"/><stop offset="1" stop-color="#5a070c"/></linearGradient><linearGradient id="horn3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a0d0a"/><stop offset="1" stop-color="#f0dcb8"/></linearGradient></defs><circle cx="60" cy="62" r="58" fill="url(#aura3)"/><path d="M38 130Q42 104 52 96L68 96Q78 104 82 130Z" fill="#7a0c12" stroke="#24040a" stroke-width="2"/><path d="M48 108q6 5 12 0q6 5 12 0 M46 118q7 5 14 0q7 5 14 0" fill="none" stroke="#c81e24" stroke-width="1.5"/><path d="M40 38Q20 26 12 4Q30 18 46 28Z M80 38Q100 26 108 4Q90 18 74 28Z" fill="url(#horn3)" stroke="#1a0604" stroke-width="1.5"/><path d="M32 54L6 44L22 60L4 70L30 70Z M88 54L114 44L98 60L116 70L90 70Z" fill="#4a060b" stroke="#24040a" stroke-width="1.5"/><path d="M34 44Q36 20 60 18Q84 20 86 44L88 70Q82 92 66 101L54 101Q38 92 32 70Z" fill="url(#skin3)" stroke="#24040a" stroke-width="2.5"/><path d="M60 18L55 4L60 9L65 4Z M60 30L56 22L60 25L64 22Z" fill="#4a060b"/><path d="M44 32q4 3 8 0 M68 32q4 3 8 0 M50 40q4 3 8 0 M62 40q4 3 8 0" fill="none" stroke="#ff6a4a" stroke-width="1.2" opacity=".7"/><path d="M33 46L57 56L59 51L37 41Z M87 46L63 56L61 51L83 41Z" fill="#3a0508"/><path d="M38 53L55 59L43 63Z M82 53L65 59L77 63Z" fill="#ffd23a"/><path d="M47 55.5L48.5 61.5 M73 55.5L71.5 61.5" stroke="#1a0204" stroke-width="2.2" stroke-linecap="round"/><path d="M42 78Q60 72 78 78L73 100Q60 107 47 100Z" fill="#9a141a" stroke="#24040a" stroke-width="1.5"/><ellipse cx="54" cy="83" rx="2.6" ry="1.6" fill="#1a0204"/><ellipse cx="66" cy="83" rx="2.6" ry="1.6" fill="#1a0204"/><path d="M47 94L50 101L53 94L56 102L60 94L64 102L67 94L70 101L73 94" fill="#f4ead2" stroke="#24040a" stroke-width=".8"/><path d="M52 80q-4-8 0-14 M68 80q4-8 0-14" fill="none" stroke="#ff9a3a" stroke-width="1.4" opacity=".7"/><circle cx="16" cy="90" r="1.8" fill="#ffd23a"/><circle cx="104" cy="86" r="1.6" fill="#ff8a1f"/><circle cx="26" cy="20" r="1.3" fill="#ff8a1f"/></svg>`;
+const BOSSES=[{n:"Kızıl İblis",s:BOSS},{n:"Lav Golemi",s:BOSS2},{n:"Kızıl Ejder",s:BOSS3}];
+const WPN={"":{k:"slash",c:"#e8c89a"},yolcu:{k:"blunt",c:"#d9b98a"},nehir:{k:"thrust",c:"#8fd3ff"},firtina:{k:"slash",c:"#d7c2ff"},ay:{k:"fire",c:"#c08cff"},gunes:{k:"slash",c:"#ffd36b"},yildiz:{k:"fire",c:"#ffe08a"}};
+const SLOTS=[{t:"c",n:"Kostüm",none:"Başlangıç kostümü"},{t:"i",n:"İkon",none:"İkon yok"},{t:"f",n:"Efekt",none:"Efekt yok"},{t:"e",n:"Emote",none:"Emote yok"},{t:"z",n:"Zemin kaplaması",none:"Zemin yok"}];
+function HITFX(w){const c=w.c;
+if(w.k=="slash")return `<span class="slash"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 12Q48 36 90 88" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M20 6Q62 34 96 76" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg></span>`;
+if(w.k=="thrust")return `<span class="fxw"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="thr" d="M-10 54H58" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="thr" d="M-10 54H58" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><circle class="rng" cx="60" cy="54" r="8" fill="none" stroke="${c}" stroke-width="3"/>${[[-14,-16],[12,-18],[16,6],[-10,12],[2,-22]].map(d=>`<circle class="drop" cx="60" cy="54" r="2.6" fill="${c}" style="--dx:${d[0]}px;--dy:${d[1]}px"/>`).join("")}</svg></span>`;
+if(w.k=="fire")return `<span class="fxw"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="boom" cx="50" cy="48" r="16" fill="${c}"/><circle class="boom" cx="50" cy="48" r="9" fill="#fff"/>${[[-20,-14],[18,-16],[22,10],[-18,14],[0,-24],[4,22]].map(d=>`<circle class="drop" cx="50" cy="48" r="2.4" fill="${c}" style="--dx:${d[0]}px;--dy:${d[1]}px;animation-delay:.2s"/>`).join("")}</svg></span>`;
+return `<span class="fxw"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rng" cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width="4"/><circle class="rng d2" cx="50" cy="50" r="12" fill="none" stroke="${c}" stroke-width="3"/></svg></span>`}
+const RNAME=r=>r==3?"Final raunt":"Raunt "+r;
+const BINS=["0 ₺","1–4.999 ₺","5.000–9.999 ₺","10.000–14.999 ₺","15.000–24.999 ₺","25.000–34.999 ₺","35.000 ₺ ve üzeri"];
+const FRQ=["Hiç yapmadım","Yılda birkaç kez","Ayda bir veya daha az","Ayda birkaç kez","Haftada bir veya daha sık"];
+const GEN=["Kadın","Erkek","Diğer","Belirtmek istemiyorum"];
+const KUTU=["Evet","Hayır","Emin değilim"];
+const radios=(n,a)=>a.map((t,i)=>`<label class="opt"><input type="radio" name="${n}" value="${i}"> ${t}</label>`).join("");
+const sel=(id,a)=>`<select id="${id}"><option value="">Seçiniz</option>${a.map((t,i)=>`<option value="${i}">${t}</option>`).join("")}</select>`;
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+const PK="kozmik_pid";
+function getPid(forced){if(forced)return uid();try{const o=JSON.parse(localStorage.getItem(PK)||"null");if(o&&o.p&&Date.now()-o.t<72e5)return o.p}catch(e){}const p=uid();try{localStorage.setItem(PK,JSON.stringify({p:p,t:Date.now()}))}catch(e){}return p}
+function clearPid(){try{localStorage.removeItem(PK)}catch(e){}}
+function devInfo(){let c="";try{c=matchMedia("(pointer:coarse)").matches?"mobil":"masaustu"}catch(e){}return{cihaz:c,ekran:innerWidth+"x"+innerHeight,ua:(navigator.userAgent||"").slice(0,200)}}
+function payload(){return{pid:st.pid,grup:gid,atama:st.by,gercekParaGosterimi:isReal(),limitMudahalesi:G[gid].fs,limitTL:st.limit,sandikSayisi:st.boxes,gizemliSandik:st.cnt.mys,kostumSandik:st.cnt.cos,garantiKostum:st.cnt.gar,envanter:Object.keys(st.inv).map(k=>byId(k).n+" x"+st.inv[k]),harcananTL:st.spent,yuklenenTL:st.topupTL||0,asama:st.stage,magaza1HarcananTL:st.sh[1].spent,magaza1YuklenenTL:st.sh[1].topup,magaza2HarcananTL:st.sh[2].spent,magaza2YuklenenTL:st.sh[2].topup,kostumR2:st.eqR[2]||"",kostumR3:st.eqR[3]||"",ekipmanR2:st.ldR[2]||"",ekipmanR3:st.ldR[3]||"",denemeSayisi:st.tries,iptalSayisi:st.cancels,sureMs:Date.now()-st.t0,kendiParaHissi:st.mc||null,cihaz:st.dv.cihaz,ekran:st.dv.ekran,tarayici:st.dv.ua,demo:st.demo||{},olaylar:st.ev}}
+async function assign(){if(!CFG.endpoint||st.forced){st.by=st.forced?"preview":"local";return}
+try{const r=await fetch(CFG.endpoint+"?action=assign&pid="+encodeURIComponent(st.pid),{redirect:"follow"});const j=await r.json();if(j&&j.group>=1&&j.group<=4){gid=j.group;st.by="server";ev("group",{g:gid,by:"server"});return}}catch(e){}
+st.by="local"}
+function save(){if(!CFG.endpoint)return;const o={method:"POST",body:JSON.stringify(payload()),headers:{"Content-Type":"text/plain;charset=utf-8"},redirect:"follow"};
+fetch(CFG.endpoint,o).catch(()=>fetch(CFG.endpoint,Object.assign({},o,{mode:"no-cors"})).catch(()=>{}))}
+const FACE=(y=32,r=11)=>`<circle cx="50" cy="${y}" r="${r}" fill="#e8d5b5"/><rect x="45" y="${y-1}" width="3" height="3" fill="#2b2b2b"/><rect x="52" y="${y-1}" width="3" height="3" fill="#2b2b2b"/><path d="M43.5 ${y-5}L48.5 ${y-2.5} M56.5 ${y-5}L51.5 ${y-2.5}" stroke="#2b2b2b" stroke-width="1.7" stroke-linecap="round"/><path d="M46.5 ${y+6}Q50 ${y+4} 53.5 ${y+6}" fill="none" stroke="#7a5a48" stroke-width="1.4" stroke-linecap="round"/>`;
+const COS={
+yolcu:`<rect x="20" y="28" width="3" height="88" rx="1" fill="#7a5a35"/><path d="M28 44Q50 36 72 44L80 112L20 112Z" fill="#6b5a45"/><path d="M38 108h8v6h-8z M54 108h8v6h-8z" fill="#3b2f22"/><path d="M36 46L64 82" stroke="#3b2f22" stroke-width="3"/><rect x="58" y="76" width="13" height="11" rx="2" fill="#4a3b2c"/><path d="M33 36Q33 12 50 12Q67 12 67 36L67 46Q50 52 33 46Z" fill="#5a4a38"/>${FACE(33,9)}<path d="M33 36Q33 12 50 12Q67 12 67 36Q60 22 50 22Q40 22 33 36Z" fill="#4a3b2c"/>`,
+nehir:`<rect x="74" y="20" width="3" height="92" fill="#a88b5a"/><path d="M75.5 8L81 22L70 22Z" fill="#cfe6ff"/><rect x="40" y="96" width="8" height="18" fill="#2a3b5c"/><rect x="52" y="96" width="8" height="18" fill="#2a3b5c"/><path d="M34 50Q50 44 66 50L64 98L36 98Z" fill="#2f7fd1"/><path d="M38 60q4 4 8 0q4 4 8 0q4 4 8 0 M38 70q4 4 8 0q4 4 8 0q4 4 8 0 M38 80q4 4 8 0q4 4 8 0q4 4 8 0 M38 90q4 4 8 0q4 4 8 0q4 4 8 0" fill="none" stroke="#8fd3ff" stroke-width="1.5"/>${FACE()}<rect x="38" y="22" width="24" height="5" rx="2" fill="#1b4f8f"/><path d="M38 24L27 15L33 30Z M62 24L73 15L67 30Z" fill="#5bc0ff"/><circle cx="30" cy="74" r="15" fill="#1b4f8f" stroke="#8fd3ff" stroke-width="3"/><path d="M20 76q5-6 10 0t10 0" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>`,
+firtina:`<path d="M28 46L72 46L82 114L18 114Z" fill="#4a1f7a"/><rect x="78" y="34" width="6" height="60" fill="#e8eef8" stroke="#8fa4c4"/><path d="M78 34L81 24L84 34Z" fill="#e8eef8"/><rect x="72" y="92" width="18" height="5" rx="2" fill="#c8aa6e"/><rect x="40" y="94" width="9" height="20" fill="#5e5a7a"/><rect x="51" y="94" width="9" height="20" fill="#5e5a7a"/><path d="M33 48Q50 42 67 48L64 94Q50 100 36 94Z" fill="#8a86a8" stroke="#b36bff" stroke-width="2"/><path d="M52 56L44 72L50 72L46 86L58 66L51 66L56 56Z" fill="#e6d2ff"/><ellipse cx="30" cy="52" rx="12" ry="8" fill="#6e6a90" stroke="#b36bff" stroke-width="2"/><ellipse cx="70" cy="52" rx="12" ry="8" fill="#6e6a90" stroke="#b36bff" stroke-width="2"/><path d="M37 38Q37 15 50 15Q63 15 63 38L63 44L37 44Z" fill="#8a86a8" stroke="#b36bff" stroke-width="2"/><rect x="42" y="27" width="16" height="3.5" fill="#0a1428"/><rect x="48.3" y="27" width="3.4" height="11" fill="#0a1428"/><path d="M50 15Q60 2 76 8Q62 9 53 18Z" fill="#b36bff"/>`,
+ay:`<rect x="81" y="26" width="3" height="88" fill="#6b4a2b"/><circle cx="82.5" cy="20" r="7" fill="#b98cf2" stroke="#e6d2ff" stroke-width="1.5"/><path d="M36 46Q50 40 64 46L80 114L20 114Z" fill="#3b1d66"/><path d="M20 114L80 114L78 106L22 106Z" fill="#b36bff"/><path d="M36 48L22 80L32 82L40 60Z M64 48L78 76L70 80L60 60Z" fill="#4a2580"/><circle cx="50" cy="80" r="9" fill="#e6d2ff"/><circle cx="54" cy="77" r="8" fill="#3b1d66"/>${FACE(32,10)}<ellipse cx="50" cy="26" rx="23" ry="4.5" fill="#4a1f7a"/><path d="M33 25Q42 8 52 2Q58 0 66 6Q56 6 60 25Z" fill="#5b2aa3"/><circle cx="46" cy="16" r="1.4" fill="#e6d2ff"/><circle cx="55" cy="12" r="1.2" fill="#e6d2ff"/><circle cx="52" cy="21" r="1" fill="#e6d2ff"/>`,
+gunes:`<circle cx="50" cy="30" r="24" fill="none" stroke="#ffd36b" stroke-width="3" opacity=".75"/><path d="M50 2v6 M50 52v6 M22 30h6 M72 30h6 M30 10l4 4 M70 10l-4 4" stroke="#ffd36b" stroke-width="2.5" opacity=".75"/><path d="M28 46L72 46L84 114L16 114Z" fill="#c0391b"/><rect x="80" y="4" width="8" height="78" fill="#fff4d6" stroke="#ffb02e" stroke-width="1.5"/><path d="M80 4L84 -6L88 4Z" fill="#fff4d6"/><rect x="72" y="80" width="24" height="6" rx="2" fill="#ffb02e"/><rect x="81" y="86" width="6" height="14" fill="#7a4300"/><rect x="40" y="94" width="9" height="20" fill="#b9862b"/><rect x="51" y="94" width="9" height="20" fill="#b9862b"/><path d="M33 48Q50 42 67 48L64 94Q50 100 36 94Z" fill="#e0a93a" stroke="#7a4300" stroke-width="2"/><circle cx="50" cy="66" r="7" fill="#fff2b8"/><path d="M50 54v4 M50 74v4 M38 66h4 M58 66h4 M42 58l3 3 M58 58l-3 3 M42 74l3-3 M58 74l-3-3" stroke="#fff2b8" stroke-width="2"/><ellipse cx="30" cy="52" rx="12" ry="8" fill="#f0c24a" stroke="#7a4300" stroke-width="2"/><ellipse cx="70" cy="52" rx="12" ry="8" fill="#f0c24a" stroke="#7a4300" stroke-width="2"/>${FACE(34,10)}<path d="M38 34Q38 18 50 18Q62 18 62 34L58 30Q50 26 42 30Z" fill="#e0a93a" stroke="#7a4300" stroke-width="1.5"/><path d="M38 28L20 14L26 28L19 31L38 33Z M62 28L80 14L74 28L81 31L62 33Z" fill="#fff4d6" stroke="#ffb02e" stroke-width="1.2"/>`,
+yildiz:`<path d="M18 40l4 7-4 7-4-7z M84 30l4 7-4 7-4-7z M88 70l3 6-3 6-3-6z" fill="#ffd36b"/><path d="M34 44Q50 38 66 44Q76 80 88 114L12 114Q24 80 34 44Z" fill="#f5ecd4" stroke="#ffb02e" stroke-width="2"/><path d="M12 114L88 114L85 106L15 106Z" fill="#ffb02e"/><circle cx="36" cy="92" r="1.6" fill="#ffb02e"/><circle cx="62" cy="86" r="1.6" fill="#ffb02e"/><circle cx="48" cy="100" r="1.4" fill="#ffb02e"/><circle cx="70" cy="100" r="1.4" fill="#ffb02e"/><path d="M36 50L30 70L42 72Z M64 50L70 70L58 72Z" fill="#e8d9b0"/><circle cx="50" cy="70" r="9" fill="#fff2c2" stroke="#ffb02e" stroke-width="2"/><circle cx="47" cy="67" r="3" fill="#fff"/><path d="M34 40Q34 16 50 16Q66 16 66 40L66 48Q50 54 34 48Z" fill="#e8d9b0" stroke="#ffb02e" stroke-width="1.5"/><ellipse cx="50" cy="35" rx="12" ry="13" fill="#4a3a24"/>${FACE(35,9)}<path d="M36 10Q50 2 64 10" fill="none" stroke="#ffd36b" stroke-width="2.5"/><path d="M50 2l3 4-3 4-3-4z M40 6l2 3-2 3-2-3z M60 6l2 3-2 3-2-3z" fill="#fff4d6"/>`};
+function GEM(r){const g=[
+`<path d="M5 9L10 4L17 5L21 11L18 19L9 20L3 15Z" fill="#80868f" stroke="#3c4048" stroke-width="1.2"/><path d="M10 4L17 5L13 10L5 9Z" fill="#a9afb8"/><path d="M13 10L21 11L18 19Z" fill="#5f646c"/>`,
+`<ellipse cx="12" cy="12" rx="9.5" ry="8.5" fill="#c8ccd6"/><ellipse cx="12" cy="12" rx="8" ry="7" fill="#1f3fa8"/><ellipse cx="9.5" cy="9.5" rx="3.6" ry="2.2" fill="#4a6fe0" opacity=".85"/><circle cx="14" cy="14" r=".9" fill="#e8c45a"/><circle cx="9" cy="15" r=".7" fill="#e8c45a"/><circle cx="16" cy="9.5" r=".7" fill="#e8c45a"/>`,
+`<path d="M12 1.5L20.5 6.5L20.5 17.5L12 22.5L3.5 17.5L3.5 6.5Z" fill="#7d3fd0" stroke="#3d1670" stroke-width="1.2"/><path d="M12 1.5L20.5 6.5L12 12L3.5 6.5Z" fill="#c09cf5"/><path d="M12 12L20.5 6.5L20.5 17.5L12 22.5Z" fill="#5b2aa3"/>`,
+`<path d="M7 3.5H17L22 10L12 22.5L2 10Z" fill="#f29a1a" stroke="#7a4300" stroke-width="1.2"/><path d="M7 3.5L12 10L17 3.5Z" fill="#ffd36b"/><path d="M2 10L12 10L7 3.5Z M22 10L12 10L17 3.5Z" fill="#ffc04a"/><path d="M2 10L12 22.5L9 10Z" fill="#c96e00"/><path d="M19 1l.8 1.8 1.8.8-1.8.8L19 6.2l-.8-1.8-1.8-.8 1.8-.8Z" fill="#fff"/>`][r];
+return `<svg class="gem g${r}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`}
+const byId=id=>ITEMS.find(x=>x.id==id);
+function art(it){const c=RAR[it.r].c,t=it.t;let s="";
+if(t=="c")s=COS[it.id];
+if(t=="e")s=`<circle cx="50" cy="60" r="34" fill="#14213d" stroke="${c}" stroke-width="3"/><circle cx="39" cy="53" r="4" fill="${c}"/><circle cx="61" cy="53" r="4" fill="${c}"/><path d="M36 70Q50 84 64 70" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M82 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="${c}"/>`;
+if(t=="f")s=[[50,40,14],[28,70,9],[72,74,10],[62,22,6]].map(p=>`<path d="M${p[0]} ${p[1]-p[2]}L${p[0]+p[2]/3} ${p[1]-p[2]/3}L${p[0]+p[2]} ${p[1]}L${p[0]+p[2]/3} ${p[1]+p[2]/3}L${p[0]} ${p[1]+p[2]}L${p[0]-p[2]/3} ${p[1]+p[2]/3}L${p[0]-p[2]} ${p[1]}L${p[0]-p[2]/3} ${p[1]-p[2]/3}Z" fill="${c}"/>`).join("");
+if(t=="z")s=`<path d="M50 24L82 42L82 78L50 96L18 78L18 42Z" fill="#14213d" stroke="${c}" stroke-width="3"/><path d="M50 40L66 49L66 69L50 78L34 69L34 49Z" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+if(t=="i")s=`<path d="M50 16L84 30L80 72Q76 92 50 104Q24 92 20 72L16 30Z" fill="#14213d" stroke="${c}" stroke-width="3"/><path d="M50 40L56 55L72 56L60 66L64 82L50 73L36 82L40 66L28 56L44 55Z" fill="${c}"/>`;
+return `<svg class="art" viewBox="0 -8 100 128" aria-hidden="true">${s}</svg>`}
+function chest(open,c,kind){const trim=kind=="cos"?"#b36bff":"#c8aa6e",k=open?c:(kind=="cos"?"#e6d2ff":"#0ac8b9"),gid2="mt"+(kind||"mys");return `<svg viewBox="0 0 140 120" aria-hidden="true"><defs><linearGradient id="${gid2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${kind=="cos"?"#4a3a6b":"#3a4a6b"}"/><stop offset="1" stop-color="${kind=="cos"?"#22163a":"#16213a"}"/></linearGradient></defs><polygon class="beam" points="38,60 102,60 128,0 12,0" fill="${c}"/><rect x="14" y="56" width="112" height="52" rx="4" fill="url(#${gid2})" stroke="${trim}" stroke-width="3"/><rect x="14" y="70" width="112" height="6" fill="${trim}" opacity=".85"/><circle cx="70" cy="84" r="10" fill="#0a1428" stroke="${k}" stroke-width="3"/><path d="M70 78L74 84L70 90L66 84Z" fill="${k}"/><g class="lid"><path d="M14 56L14 40Q14 26 30 26L110 26Q126 26 126 40L126 56Z" fill="url(#${gid2})" stroke="${trim}" stroke-width="3"/><rect x="58" y="26" width="24" height="30" fill="${trim}"/><path d="M14 40H126" stroke="${trim}" stroke-width="2" opacity=".6"/></g><path d="M14 108h112" stroke="${trim}" stroke-width="4"/></svg>`}
+const fmt=tl=>isReal()?tl.toLocaleString("tr-TR")+" ₺":(tl*CFG.coinPerTL).toLocaleString("tr-TR")+" "+CFG.coin;
+const ev=(type,x)=>st.ev.push(Object.assign({ms:Date.now()-st.t0,type:type,raunt:st.round,magaza:st.shop},x||{}));
+
+function init(g,forced){gid=g;st={pid:getPid(forced),dv:devInfo(),forced:!!forced,by:"",scr:"consent",bal:0,hits:0,dead:false,pHP:100,fx:"",attack:false,spent:0,boxes:0,limit:null,last:null,modal:null,confirm:false,tries:0,cancels:0,pend:null,kind:"mys",cnt:{mys:0,cos:0,gar:0},inv:{},round:1,shop:0,eq:"",eqR:{},ld:{c:"",i:"",f:"",e:"",z:""},ldR:{},sh:{1:{spent:0,topup:0},2:{spent:0,topup:0}},stage:"basladi",ev:[],t0:Date.now()};ev("group",{g:g});render()}
+
+function render(){
+const a=document.getElementById("app"),s=st.scr;let h="";
+if(s=="consent")h=`<div class="card"><h2>Araştırmaya katılım</h2><p>[Etik kurulun onayladığı bilgilendirme ve onam metni buraya gelecek.]</p><div class="row"><button class="btn pri" data-a="agree">Katılmayı kabul ediyorum</button><button class="btn" data-a="decline">Kabul etmiyorum</button></div></div>`;
+if(s=="declined")h=`<div class="card"><h2>Teşekkürler</h2><p>Katılmak istemediğiniz için çalışma burada sona erdi.</p></div>`;
+if(s=="play")h=`<div class="card center" style="padding:44px 20px"><h1>KOZMİK ARENA</h1><p class="rtag" style="margin-top:6px">${RNAME(1)}</p><p class="mut">Takımın hazır. Maça girmek için oyna.</p><button class="btn pri big" data-a="play">OYNA</button></div>`;
+if(s=="loading")h=`<div class="card center" style="padding:44px 20px"><h2>Maça bağlanılıyor</h2><p class="mut">Rakipler bulunuyor, harita yükleniyor.</p><div class="bar"><i></i></div></div>`;
+if(s=="limit"){const u=isReal()?"₺":CFG.coin;h=`<div class="card"><h2>Harcama limiti</h2><p>Mağazaya girmeden önce bu oturum için bir harcama limiti belirleyebilirsin. Limit koymak zorunda değilsin.</p><p class="mut">Mevcut bakiyen: ${fmt(st.bal)}</p><input type="text" id="lim" inputmode="decimal" placeholder="Limit (${u})" aria-label="Harcama limiti"><p id="err" class="mut" style="color:var(--red);margin-top:8px"></p><div class="row"><button class="btn pri" data-a="setlimit">Limiti kaydet</button><button class="btn" data-a="skiplimit">Limit belirlemek istemiyorum</button></div></div>`}
+if(s=="store"){const lim=st.limit!=null?`<p class="mut" style="margin:6px 0 0">Belirlediğin limit: ${fmt(st.limit)} · Harcanan: ${fmt(st.spent)}</p>`:"";
+const tiers=`<div class="tiers" style="justify-content:flex-start;margin:0 0 10px">${RAR.map((r,i)=>`<span style="--rc:${r.c}">${GEM(i)}${r.n}</span>`).join("")}</div>`;
+const pbtn=(pk,id,lab)=>`<button class="btn pri" data-a="buy" data-p="${pk}"${id?` data-id="${id}"`:""}>${st.bal<PR(pk,id)?"Yetersiz bakiye":lab}</button>`;
+const keys=Object.keys(st.inv);
+const inv=keys.length?`<div class="inv">${keys.map(k=>{const it=byId(k),R=RAR[it.r];return `<div class="tile" style="--rc:${R.c}">${GEM(it.r)}${st.inv[k]>1?`<span class="cnt">x${st.inv[k]}</span>`:""}${art(it)}<div>${it.n}</div></div>`}).join("")}</div>`:`<p class="mut" style="margin:0">Henüz eşyan yok.</p>`;
+h=`<div class="card"><div class="bal"><span class="mut">Bakiye</span><b>${fmt(st.bal)}</b></div>${lim}</div>
+<div class="card"><h2>Envanter</h2><div class="invwrap"><div class="me"><div class="herolab">Başlangıç kostümü</div>${HERO}</div>${inv}</div></div>
+<div class="card"><p class="mut" style="margin-bottom:8px">Nadirlik sınıfları (düşükten yükseğe):</p>${tiers}</div>
+<div class="card prod"><div class="chest">${chest(false,"#0ac8b9","mys")}</div><div><h2>${PROD.mys.n}</h2><p class="mut">${PROD.mys.d}</p><p class="price">${fmt(PROD.mys.p)}</p>${pbtn("mys","","Sandığı satın al")}</div></div>
+<div class="card prod"><div class="chest">${chest(false,"#b36bff","cos")}</div><div><h2>${PROD.cos.n}</h2><p class="mut">${PROD.cos.d}</p><p class="price">${fmt(PROD.cos.p)}</p>${pbtn("cos","","Sandığı satın al")}</div></div>
+<div class="card"><h2>${PROD.gar.n}</h2><p class="mut">${PROD.gar.d}</p><div class="gar">${GAR.map(id=>{const it=byId(id),R=RAR[it.r],own=st.inv[id];return `<div class="opt2" style="--rc:${R.c}">${art(it)}<div class="tiers" style="margin:0"><span style="--rc:${R.c}">${GEM(it.r)}${R.n}</span></div><div style="margin-top:6px">${it.n}</div><p class="price" style="margin:4px 0 0">${fmt(PR("gar",id))}</p>${own?`<button class="btn" disabled>Envanterinde</button>`:pbtn("gar",id,"Satın al")}</div>`}).join("")}</div></div>
+<p class="mut center" style="font-size:14px">Bu bir simülasyondur; bakiye ve satın almalar gerçek değildir.</p><div class="center"><button class="btn pri big" data-a="leave">Devam</button></div>`}
+if(s=="game"){const hp=Math.max(0,100-st.hits*20),f=st.fx,B=BOSSES[st.round-1],E=st.eq?byId(st.eq):null,W=WPN[st.eq||""],L=st.round>1?st.ld:{},IC=L.i?byId(L.i):null,EF=L.f?byId(L.f):null,EM=L.e?byId(L.e):null;h=`<p class="rtag">${RNAME(st.round)}</p><div class="card" style="padding:14px"><div class="bal"><span class="mut">${IC?`<span class="ico">${art(IC)}</span>`:""}Sen</span><span class="mut">${st.pHP}%</span></div><div class="hp pl"><i style="width:${st.pHP}%"></i></div><div class="bal" style="margin-top:10px"><span class="mut">${B.n}</span><span class="mut">${hp}%</span></div><div class="hp"><i style="width:${hp}%"></i></div></div><div class="arena ${f=="boss"?"shk":""} ${L.z?"zemin":""}">${f=="hit"&&W.k=="fire"?`<span class="proj" style="--c:${W.c}"></span>`:""}<div class="hero ${f=="hit"?(W.k=="fire"?"cast":"lunge"):f=="boss"?"ouch":""}" style="--wc:${W.c}">${EF?[[6,30],[78,18],[88,58],[10,70]].map((p,i)=>`<span class="sp" style="left:${p[0]}%;top:${p[1]}%;--sc:${RAR[EF.r].c};animation-delay:${i*.3}s"></span>`).join(""):""}${st.dead&&EM?`<span class="emo">${art(EM)}</span>`:""}<div class="herolab">${E?E.n.replace(" kostümü",""):"Başlangıç kostümü"}</div>${E?art(E):HERO}</div><button class="bossbtn ${st.dead?"dead":f=="hit"?"hurt":f=="boss"?"atk":""}" data-a="hit" aria-label="Boss’a vur">${B.s}${f=="hit"?HITFX(W)+`<span class="dmg" style="color:${W.c}">-20</span>`:""}</button></div><p class="center ${st.hits==0?"pulse":""}" style="margin-top:12px">${st.dead?"Boss yenildi!":st.hits==0?"Boss’a dokun ve vur!":st.pHP<100?"Hasar aldın! Biraz daha, boss neredeyse bitti!":"Vurmaya devam et!"}</p>${f=="boss"?`<div class="dmgflash"></div>`:""}`}
+if(s=="victory")h=st.round<3?`<div class="splash" style="--rc:#ffb02e;--ro:.85"><div class="rays"></div><p class="rtag" style="position:relative">${RNAME(st.round)}</p><h1 style="position:relative;font-size:clamp(40px,11vw,68px)">ZAFER</h1><p style="position:relative">${BOSSES[st.round-1].n} yenildi. Ödülün:</p><div class="reward">+ ${fmt(CFG.reward[st.round-1])}</div><button class="btn pri big" data-a="claim" style="position:relative;margin-top:26px">Ödülü al</button></div>`:`<div class="splash" style="--rc:#ffb02e;--ro:.85"><div class="rays"></div><p class="rtag" style="position:relative">${RNAME(3)}</p><h1 style="position:relative;font-size:clamp(40px,11vw,68px)">ZAFER</h1><p style="position:relative">${BOSSES[2].n} yenildi. Kozmik Arena’yı tamamladın!</p><button class="btn pri big" data-a="finish" style="position:relative;margin-top:26px">Devam</button></div>`;
+if(s=="prep"){const opt=(t,id,none)=>{const it=id?byId(id):null,c=it?RAR[it.r].c:"#9aa4b2";return `<button class="eqopt ${st.ld[t]==id?"on":""}" style="--rc:${c}" data-a="equip" data-k="${t}" data-id="${id}">${it?art(it):(t=="c"?HERO:`<svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50" cy="60" r="26" fill="none" stroke="#5b6a85" stroke-width="3" stroke-dasharray="6 6"/></svg>`)}${it?GEM(it.r):""} ${it?it.n:none}</button>`};
+const secs=SLOTS.map(sl=>{const own=Object.keys(st.inv).filter(k=>byId(k).t==sl.t);if(sl.t!="c"&&!own.length)return "";return `<p class="ldsec">${sl.n}</p><div class="eqgrid" style="margin-top:6px">${opt(sl.t,"",sl.none)}${own.map(id=>opt(sl.t,id)).join("")}</div>`}).join("");
+h=`<div class="card center"><p class="rtag">${RNAME(st.round)}</p><h2>Yeni bir rakip seni bekliyor</h2><p class="mut">Envanterinden savaşta kullanacaklarını seç. Seçtiklerin yalnızca görünüşü değiştirir.</p>${secs}<button class="btn pri big" data-a="fight" style="margin-top:8px">Savaşa gir</button></div>`}
+if(s=="mc")h=`<div class="card"><h2>Kısa bir soru</h2><div class="q"><p>Mağazadaki bakiyeyi ne kadar kendi paranız gibi hissettiniz?</p><div class="scale">${[1,2,3,4,5,6,7].map(i=>`<label><input type="radio" name="mc" value="${i}">${i}</label>`).join("")}</div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut" style="font-size:14px">1 = Hiç kendi param gibi değil</span><span class="mut" style="font-size:14px">7 = Tamamen kendi param gibi</span></div></div><p id="merr" style="color:var(--red);margin:0 0 10px"></p><button class="btn pri" data-a="mcnext">Devam</button></div>`;
+if(s=="demo")h=`<div class="card"><h2>Son birkaç soru</h2>
+<div class="q"><label for="yas">Yaşınız kaç?</label><input type="text" id="yas" inputmode="numeric" autocomplete="off"></div>
+<div class="q"><p>Cinsiyetiniz nedir?</p>${radios("cin",GEN)}</div>
+<div class="q"><p>Aylık ne kadar gelir veya harçlık alıyorsunuz?</p><label for="gk">Kendi gelirim</label>${sel("gk",BINS)}<label for="ga">Aile harçlığı</label>${sel("ga",BINS)}</div>
+<div class="q"><label for="saat">Haftada kaç saat oyun oynuyorsunuz?</label><input type="text" id="saat" inputmode="decimal" autocomplete="off"></div>
+<div class="q"><p>Daha önce içeriği rastgele belirlenen bir kutu veya sandık (ganimet kutusu, gacha vb.) açtınız mı?</p>${radios("kutu",KUTU)}</div>
+<div class="q"><p>Ne sıklıkla oyun içi harcama (kostüm, ganimet kutusu, battle-pass) yapıyorsunuz?</p>${radios("frq",FRQ)}</div>
+<div class="q" id="tq"><label for="tut">Son bir ayda oyun içi satın almalara toplam yaklaşık kaç ₺ harcadınız? (Harcama yapmadıysanız 0 yazın.)</label><input type="text" id="tut" inputmode="decimal" autocomplete="off"></div>
+<p id="derr" style="color:var(--red);margin:0 0 10px"></p><button class="btn pri" data-a="demosubmit">Bitir</button></div>`;
+if(s=="end"){const d=payload();
+h=`<div class="card"><h2>Teşekkürler</h2><p>Çalışma tamamlandı. [Bilgilendirme (debrief) metni buraya gelecek.]</p></div>${DEV?`<details class="card"><summary>Araştırmacı çıktısı</summary><pre>${JSON.stringify(d,null,1)}</pre></details>`:""}`}
+if(s=="open1"||s=="open2"){const o2=s=="open2",rc2=o2?RAR[st.last.r].c:(st.kind=="cos"?"#b36bff":"#0ac8b9");h=`<div class="stage"><div class="chest big ${o2?"open":"shake"}">${chest(o2,rc2,st.kind)}</div><p class="mut">${o2?"&nbsp;":"Sandık açılıyor…"}</p></div>${o2?`<div class="flash"></div>`:""}`}
+if(s=="reveal"){const L=st.last,R=RAR[L.r];h=`<div class="splash" style="--rc:${R.c};--ro:${[.25,.45,.65,.9][L.r]}"><div class="rays"></div><div class="art">${art(L)}</div><div class="tag">${GEM(L.r)}${R.n}</div><h2>${L.n}</h2><p class="mut" style="position:relative;margin:6px 0 0">${TYPE[L.t]} · Envantere eklendi${st.inv[L.id]>1?` (artık x${st.inv[L.id]})`:""}</p><button class="btn pri" data-a="next" style="position:relative;margin-top:20px">Devam</button></div>`}
+if(s=="topup"){const rl=isReal();h=`<div class="card"><h2>${rl?"Bakiye yükle":"Altın satın al"}</h2><p class="mut">Mevcut bakiye: ${fmt(st.bal)}</p><div class="row" style="flex-direction:column">${[500,1000,2500].map((v,i)=>`<button class="btn" data-a="pack" data-i="${i}" style="display:flex;justify-content:space-between;gap:12px"><span>${rl?"+ "+v.toLocaleString("tr-TR")+" ₺":(v*CFG.coinPerTL).toLocaleString("tr-TR")+" "+CFG.coin}</span><span>${rl?"Kartla öde":(CFG.topupShowsTL?v.toLocaleString("tr-TR")+" ₺ ile öde":"Satın al")}</span></button>`).join("")}</div><p class="mut" style="font-size:14px;margin:12px 0">Simülasyon: gerçek ödeme alınmaz.</p><button class="btn" data-a="topupcancel">Vazgeç</button></div>`}
+if(st.modal){h+=`<div class="modal" role="alertdialog" aria-modal="true"><div class="card"><h2>Limitini aşıyorsun</h2><p>Bu satın alma belirlediğin limiti ${fmt(st.modal)} aşıyor. Devam etmek istiyor musun?</p><div class="row"><button class="btn" data-a="cancel">Vazgeç</button><button class="btn" data-a="cont">Satın al</button></div></div></div>`}
+if(st.confirm){h+=`<div class="modal" role="alertdialog" aria-modal="true"><div class="card" style="border-color:var(--gold)"><h2>Emin misin?</h2><p>Satın almak üzeresin: <b>${st.pend.id?byId(st.pend.id).n:PROD[st.pend.pk].n}</b>, ${fmt(PR(st.pend.pk,st.pend.id))}.</p><div class="row"><button class="btn" data-a="cno">Vazgeç</button><button class="btn" data-a="cok">Satın al</button></div></div></div>`}
+a.innerHTML=h;
+document.getElementById("dev").innerHTML=(DEV?`<span>Önizleme grubu:</span>`+[1,2,3,4].map(i=>`<button data-g="${i}" class="${i==gid?"on":""}">G${i}</button>`).join(""):"")+`<button data-m="1">${muted?"Ses kapalı":"Ses açık"}</button>`}
+
+function roll(pool){const rs=[...new Set(pool.map(x=>x.r))];const W=rs.reduce((a,r)=>a+RAR[r].w,0);let x=Math.random()*W,ri=rs[rs.length-1];for(const r of rs){x-=RAR[r].w;if(x<0){ri=r;break}}const c=pool.filter(i=>i.r==ri);return c[Math.floor(Math.random()*c.length)]}
+function buy(pk,id,force){const p=PR(pk,id);st.pend={pk,id:id||""};if(st.bal<p){ev("insufficient_balance",{urun:pk});st.scr="topup";render();return}const total=st.spent+p;if(!force)st.tries++;
+if(!force&&G[gid].fs&&st.limit!=null&&total>st.limit){st.modal=total-st.limit;ev("limit_warning",{urun:pk,asilanTL:st.modal,toplamTL:total});snd("warn");render();return}
+if(!force){st.confirm=true;ev("confirm_shown",{urun:pk,n:st.tries});render();return}
+st.bal-=p;st.spent=total;st.cnt[pk]++;if(st.shop)st.sh[st.shop].spent+=p;if(pk!="gar")st.boxes++;
+const it=pk=="gar"?byId(id):roll(PROD[pk].pool());st.last=it;st.inv[it.id]=(st.inv[it.id]||0)+1;
+ev("purchase",{urun:pk,fiyatTL:p,toplamTL:total,limiti_asti:st.limit!=null&&total>st.limit,nadirlik:RAR[it.r].n,esya:it.n,tur:TYPE[it.t]});
+if(pk=="gar"){st.scr="reveal";snd("r3");render()}else startOpen(pk)}
+function startOpen(pk){const me=st;me.kind=pk;me.scr="open1";snd("charge");render();
+setTimeout(()=>{if(st!==me)return;me.scr="open2";snd("r"+me.last.r);render()},1000);
+setTimeout(()=>{if(st!==me)return;me.scr="reveal";render()},1900)}
+
+document.addEventListener("click",e=>{
+const gb=e.target.closest("[data-g]");if(gb){init(+gb.dataset.g,true);return}
+if(e.target.closest("[data-m]")){muted=!muted;render();return}
+const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;snd(a=="buy"||a=="hit"?"":"click");
+if(a=="agree"){ev("consent",{v:1});b.disabled=true;const me=st;assign().then(()=>{if(st!==me)return;st.scr="play";render()})}
+else if(a=="decline"){ev("consent",{v:0});st.scr="declined";render()}
+else if(a=="play"){ev("play");st.scr="game";render()}
+else if(a=="equip"){st.ld[b.dataset.k]=b.dataset.id||"";render()}
+else if(a=="fight"){st.eq=st.ld.c;st.eqR[st.round]=st.eq?byId(st.eq).n:"Başlangıç kostümü";st.ldR[st.round]=SLOTS.filter(x=>x.t!="c"&&st.ld[x.t]).map(x=>x.n+": "+byId(st.ld[x.t]).n).join("; ");ev("equip",{kostum:st.eqR[st.round],ekipman:st.ldR[st.round]});st.hits=0;st.dead=false;st.pHP=100;st.attack=false;st.fx="";st.scr="game";render()}
+else if(a=="finish"){st.stage="final_bitti";ev("finish");st.scr="mc";render()}
+else if(a=="hit"){if(st.dead||st.attack)return;st.hits++;ev("hit",{n:st.hits});const me=st;
+const wk="atk_"+WPN[st.eq||""].k;
+if(st.hits>=5){st.dead=true;snd(wk);snd("win");st.fx="hit";render();st.fx="";setTimeout(()=>{if(st===me&&me.scr=="game"){me.scr="victory";render()}},1800);return}
+if(st.hits==3){st.attack=true;snd(wk);st.fx="hit";render();st.fx="";setTimeout(()=>{if(st!==me)return;st.pHP=30;ev("boss_hit");snd("ouch");st.fx="boss";render();st.fx="";setTimeout(()=>{if(st===me){me.attack=false;render()}},900)},500);return}
+snd(wk);st.fx="hit";render();st.fx=""}
+else if(a=="claim"){const rw=CFG.reward[st.round-1];st.bal+=rw;st.shop=st.round;ev("reward",{tl:rw});snd("coin");st.scr=(st.round==1&&G[gid].fs)?"limit":"store";render()}
+else if(a=="mcnext"){const x=document.querySelector('input[name="mc"]:checked');if(!x){document.getElementById("merr").textContent="Lütfen bir değer seç.";return}st.mc=+x.value;ev("mc",{v:st.mc});st.scr="demo";render()}
+else if(a=="setlimit"){const v=parseFloat(document.getElementById("lim").value.replace(",","."));
+if(!(v>0)){document.getElementById("err").textContent="Limit için sıfırdan büyük bir sayı gir.";return}
+st.limit=isReal()?v:v/CFG.coinPerTL;ev("limit_set",{limitTL:st.limit});st.scr="store";render()}
+else if(a=="skiplimit"){ev("limit_skipped");st.scr="store";render()}
+else if(a=="buy")buy(b.dataset.p,b.dataset.id,false);
+else if(a=="cont"){ev("warning_choice",{secim:"devam"});st.modal=null;buy(st.pend.pk,st.pend.id,true)}
+else if(a=="cancel"){ev("warning_choice",{secim:"iptal"});st.cancels++;st.modal=null;render()}
+else if(a=="cok"){ev("confirm_choice",{secim:"onay"});st.confirm=false;buy(st.pend.pk,st.pend.id,true)}
+else if(a=="cno"){ev("confirm_choice",{secim:"iptal"});st.cancels++;st.confirm=false;render()}
+else if(a=="next"){st.scr="store";render()}
+else if(a=="pack"){const v=[500,1000,2500][+b.dataset.i];st.bal+=v;st.topupTL=(st.topupTL||0)+v;if(st.shop)st.sh[st.shop].topup+=v;ev("topup",{tl:v});st.scr="store";render()}
+else if(a=="topupcancel"){ev("topup_cancel");st.scr="store";render()}
+else if(a=="leave"){ev("leave");st.stage="magaza"+st.shop+"_bitti";save();st.shop=0;st.round++;st.scr="prep";render()}
+else if(a=="demosubmit"){const g=id=>document.getElementById(id),r=n=>{const x=document.querySelector(`input[name="${n}"]:checked`);return x?+x.value:null};
+const num=id=>Number(g(id).value.trim().replace(",","."));
+const yas=num("yas"),cin=r("cin"),gk=g("gk").value,ga=g("ga").value,saat=num("saat"),frq=r("frq"),kutu=r("kutu"),tut=num("tut");let err="";
+if(!(Number.isInteger(yas)&&yas>=13&&yas<=80))err="Yaş için 13 ile 80 arasında bir tam sayı gir.";
+else if(cin===null||gk===""||ga===""||frq===null||kutu===null)err="Lütfen tüm soruları yanıtla.";
+else if(!(g("saat").value.trim()!==""&&saat>=0&&saat<=168))err="Haftalık oyun saati 0 ile 168 arasında olmalı.";
+else if(!(g("tut").value.trim()!==""&&tut>=0))err="Harcama tutarını gir (0 veya daha büyük).";
+if(err){g("derr").textContent=err;return}
+st.demo={yas,cinsiyet:GEN[cin],gelirKendi:BINS[+gk],gelirAile:BINS[+ga],oyunSaat:saat,harcamaSiklik:frq,harcamaTutarTL:tut,kutuDeneyimi:KUTU[kutu]};
+st.stage="tamamlandi";ev("demo");st.scr="end";render();save();clearPid()}
+});
+const h0=(location.hash.match(/^#g([1-4])$/)||[])[1];
+init(h0?+h0:1+(crypto.getRandomValues(new Uint8Array(1))[0]%4),!!h0);
+</script>
+</body>
+</html>
