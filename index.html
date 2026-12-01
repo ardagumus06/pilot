@@ -228,7 +228,7 @@ const PK="kozmik_pid";
 function getPid(forced){if(forced)return uid();try{const o=JSON.parse(localStorage.getItem(PK)||"null");if(o&&o.p&&Date.now()-o.t<72e5)return o.p}catch(e){}const p=uid();try{localStorage.setItem(PK,JSON.stringify({p:p,t:Date.now()}))}catch(e){}return p}
 function clearPid(){try{localStorage.removeItem(PK)}catch(e){}}
 function devInfo(){let c="";try{c=matchMedia("(pointer:coarse)").matches?"mobil":"masaustu"}catch(e){}return{cihaz:c,ekran:innerWidth+"x"+innerHeight,ua:(navigator.userAgent||"").slice(0,200)}}
-function payload(){return{pid:st.pid,grup:gid,atama:st.by,gercekParaGosterimi:isReal(),limitMudahalesi:G[gid].fs,limitTL:st.limit,sandikSayisi:st.boxes,gizemliSandik:st.cnt.mys,kostumSandik:st.cnt.cos,garantiKostum:st.cnt.gar,envanter:Object.keys(st.inv).map(k=>byId(k).n+" x"+st.inv[k]),harcananTL:st.spent,yuklenenTL:st.topupTL||0,asama:st.stage,magaza1HarcananTL:st.sh[1].spent,magaza1YuklenenTL:st.sh[1].topup,magaza2HarcananTL:st.sh[2].spent,magaza2YuklenenTL:st.sh[2].topup,kostumR2:st.eqR[2]||"",kostumR3:st.eqR[3]||"",ekipmanR2:st.ldR[2]||"",ekipmanR3:st.ldR[3]||"",denemeSayisi:st.tries,iptalSayisi:st.cancels,sureMs:Date.now()-st.t0,kendiParaHissi:st.mc||null,cihaz:st.dv.cihaz,ekran:st.dv.ekran,tarayici:st.dv.ua,demo:st.demo||{},olaylar:st.ev}}
+function payload(){return{pid:st.pid,grup:gid,atama:st.by,gercekParaGosterimi:isReal(),limitMudahalesi:G[gid].fs,limitTL:st.limit,sandikSayisi:st.boxes,gizemliSandik:st.cnt.mys,kostumSandik:st.cnt.cos,garantiKostum:st.cnt.gar,envanter:Object.keys(st.inv).map(k=>byId(k).n+" x"+st.inv[k]),harcananTL:st.spent,yuklenenTL:st.topupTL||0,asama:st.stage,magaza1HarcananTL:st.sh[1].spent,magaza1YuklenenTL:st.sh[1].topup,magaza2HarcananTL:st.sh[2].spent,magaza2YuklenenTL:st.sh[2].topup,magaza1BakiyeCikis:st.sh[1].bal,magaza2BakiyeCikis:st.sh[2].bal,kostumR2:st.eqR[2]||"",kostumR3:st.eqR[3]||"",ekipmanR2:st.ldR[2]||"",ekipmanR3:st.ldR[3]||"",denemeSayisi:st.tries,iptalSayisi:st.cancels,sureMs:Date.now()-st.t0,kendiParaHissi:st.mc||null,cihaz:st.dv.cihaz,ekran:st.dv.ekran,tarayici:st.dv.ua,demo:st.demo||{},olaylar:st.ev}}
 async function assign(){if(!CFG.endpoint||st.forced){st.by=st.forced?"preview":"local";return}
 try{const r=await fetch(CFG.endpoint+"?action=assign&pid="+encodeURIComponent(st.pid),{redirect:"follow"});const j=await r.json();if(j&&j.group>=1&&j.group<=4){gid=j.group;st.by="server";ev("group",{g:gid,by:"server"});return}}catch(e){}
 st.by="local"}
@@ -260,7 +260,7 @@ function chest(open,c,kind){const trim=kind=="cos"?"#b36bff":"#c8aa6e",k=open?c:
 const fmt=tl=>isReal()?tl.toLocaleString("tr-TR")+" ₺":(tl*CFG.coinPerTL).toLocaleString("tr-TR")+" "+CFG.coin;
 const ev=(type,x)=>st.ev.push(Object.assign({ms:Date.now()-st.t0,type:type,raunt:st.round,magaza:st.shop},x||{}));
 
-function init(g,forced){gid=g;st={pid:getPid(forced),dv:devInfo(),forced:!!forced,by:"",scr:"consent",bal:0,hits:0,dead:false,pHP:100,fx:"",attack:false,spent:0,boxes:0,limit:null,last:null,modal:null,confirm:false,tries:0,cancels:0,pend:null,kind:"mys",cnt:{mys:0,cos:0,gar:0},inv:{},round:1,shop:0,eq:"",eqR:{},ld:{c:"",i:"",f:"",e:"",z:""},ldR:{},sh:{1:{spent:0,topup:0},2:{spent:0,topup:0}},stage:"basladi",ev:[],t0:Date.now()};ev("group",{g:g});render()}
+function init(g,forced){gid=g;st={pid:getPid(forced),dv:devInfo(),forced:!!forced,by:"",scr:"consent",bal:0,hits:0,dead:false,pHP:100,fx:"",attack:false,spent:0,boxes:0,limit:null,last:null,modal:null,confirm:false,tries:0,cancels:0,pend:null,kind:"mys",cnt:{mys:0,cos:0,gar:0},inv:{},round:1,shop:0,eq:"",eqR:{},ld:{c:"",i:"",f:"",e:"",z:""},ldR:{},sh:{1:{spent:0,topup:0,bal:null},2:{spent:0,topup:0,bal:null}},stage:"basladi",ev:[],t0:Date.now()};ev("group",{g:g});render()}
 
 function render(){
 const a=document.getElementById("app"),s=st.scr;let h="";
@@ -347,7 +347,7 @@ else if(a=="cno"){ev("confirm_choice",{secim:"iptal"});st.cancels++;st.confirm=f
 else if(a=="next"){st.scr="store";render()}
 else if(a=="pack"){const v=[500,1000,2500][+b.dataset.i];st.bal+=v;st.topupTL=(st.topupTL||0)+v;if(st.shop)st.sh[st.shop].topup+=v;ev("topup",{tl:v});st.scr="store";render()}
 else if(a=="topupcancel"){ev("topup_cancel");st.scr="store";render()}
-else if(a=="leave"){ev("leave");st.stage="magaza"+st.shop+"_bitti";save();st.shop=0;st.round++;st.scr="prep";render()}
+else if(a=="leave"){if(st.shop)st.sh[st.shop].bal=st.bal;ev("leave",{bal:st.bal});st.stage="magaza"+st.shop+"_bitti";save();st.shop=0;st.round++;st.scr="prep";render()}
 else if(a=="demosubmit"){const g=id=>document.getElementById(id),r=n=>{const x=document.querySelector(`input[name="${n}"]:checked`);return x?+x.value:null};
 const num=id=>Number(g(id).value.trim().replace(",","."));
 const yas=num("yas"),cin=r("cin"),gk=g("gk").value,ga=g("ga").value,saat=num("saat"),frq=r("frq"),kutu=r("kutu"),tut=num("tut");let err="";
